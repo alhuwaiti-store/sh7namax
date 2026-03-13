@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sh7naMax | شحن ألعاب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; background-color: #0a0a0a; color: #ffffff; margin: 0; overflow-x: hidden; }
+        .gold-text { color: #d4af37; }
+        .gold-bg { background-color: #d4af37; }
+        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.2); transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .glass-card:hover { border-color: #d4af37; transform: translateY(-5px); }
+        .img-container { width: 100%; display: flex; justify-content: center; align-items: center; margin-bottom: 1rem; }
+        .category-img { width: 80px; height: 80px; object-fit: contain; transition: 0.3s; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+        @media (min-width: 768px) { .category-img { width: 130px; height: 130px; } }
+        .coming-soon { opacity: 0.4; pointer-events: none; position: relative; }
+        .coming-soon::after { content: "قريباً"; position: absolute; top: 10px; right: 10px; background: #d4af37; color: black; padding: 2px 10px; font-size: 12px; transform: rotate(15deg); font-weight: bold; }
+        .cart-sidebar { position: fixed; left: -100%; top: 0; width: 350px; height: 100%; background: #111; z-index: 1000; transition: 0.5s; box-shadow: 5px 0 20px rgba(0,0,0,0.8); }
+        .cart-sidebar.active { left: 0; }
+        .loading-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #1a1a1a; border-right: 4px solid #d4af37; padding: 15px; border-radius: 8px; display: none; z-index: 3000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body>
+
+<nav class="p-4 border-b border-gray-800 flex justify-between items-center sticky top-0 bg-[#0a0a0a] z-50">
+    <div class="flex items-center gap-4">
+        <h1 class="text-xl md:text-2xl font-bold italic tracking-tighter uppercase gold-text">Sh7naMax</h1>
+        <a href="https://wa.me/201115616787" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-full text-xs md:text-sm flex items-center gap-2">
+            <i class="fab fa-whatsapp"></i> الدعم الفني
+        </a>
+    </div>
+    <div class="flex items-center gap-4">
+        <select id="currency" onchange="updateCurrency()" class="bg-black border border-gray-700 text-xs rounded p-1">
+            <option value="EGP">EGP</option><option value="SAR">SAR</option><option value="USD">USD</option>
+        </select>
+        <div class="relative cursor-pointer" onclick="toggleCart(true)">
+            <i class="fas fa-shopping-cart text-xl gold-text"></i>
+            <span id="cart-count" class="absolute -top-2 -left-2 bg-red-600 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold">0</span>
+        </div>
+    </div>
+</nav>
+
+<main id="app" class="p-4 md:p-8 max-w-6xl mx-auto">
+    <div id="home-view">
+        <h2 class="text-center text-2xl md:text-3xl font-bold mb-10">بوابتك لشحن الألعاب المعتمدة ⚡</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+            <div onclick="showGame('pubg')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="pubg-logo.png" class="category-img" alt="ببجي"></div>
+                <h3 class="font-bold text-lg">ببجي موبايل</h3>
+            </div>
+            <div onclick="showYallaCategories()" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="yalla-logo.png" class="category-img" alt="يلا لودو"></div>
+                <h3 class="font-bold text-lg">يلا لودو</h3>
+            </div>
+            <div class="glass-card p-4 md:p-8 rounded-2xl text-center coming-soon">
+                <div class="img-container"><img src="freefire-logo.png" class="category-img grayscale" alt="فري فاير"></div>
+                <h3 class="font-bold">فري فاير</h3>
+            </div>
+            <div class="glass-card p-4 md:p-8 rounded-2xl text-center coming-soon">
+                <div class="img-container"><img src="tiktok-logo.png" class="category-img grayscale" alt="تيك توك"></div>
+                <h3 class="font-bold">تيك توك</h3>
+            </div>
+        </div>
+        <div class="mt-20">
+            <h3 class="text-xl font-bold mb-6 text-center italic">آراء عملائنا ⭐</h3>
+            <div id="review-slider" class="flex gap-4 overflow-x-auto pb-6 no-scrollbar"></div>
+        </div>
+    </div>
+
+    <div id="yalla-categories-view" class="hidden">
+        <button onclick="goHome()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button>
+        <h2 class="text-center text-2xl font-bold mb-8 gold-text">اختر قسم الشحن 🎮</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+            <div onclick="showGame('yalla', 'gems')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="gems.png" class="category-img" alt="جواهر"></div>
+                <h3 class="font-bold">جواهر</h3>
+            </div>
+            <div onclick="showGame('yalla', 'gold')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="gold.png" class="category-img" alt="ذهب"></div>
+                <h3 class="font-bold">ذهب</h3>
+            </div>
+            <div onclick="showVipSubCategories()" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="vip.png" class="category-img" alt="VIP"></div>
+                <h3 class="font-bold">VIP</h3>
+            </div>
+            <div onclick="contactManual('royal')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="royal.png" class="category-img" alt="رويال"></div>
+                <h3 class="font-bold">نقاط رويال</h3>
+            </div>
+            <div onclick="contactManual('no-points')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="no-points.png" class="category-img" alt="بدون نقاط"></div>
+                <h3 class="font-bold leading-tight">جواهر بدون نقاط</h3>
+            </div>
+        </div>
+    </div>
+
+    <div id="vip-sub-view" class="hidden">
+        <button onclick="showYallaCategories()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة للأقسام</button>
+        <h2 class="text-center text-2xl font-bold mb-8 gold-text">اشتراكات VIP الملكية 👑</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div onclick="showGame('yalla', 'vip_knight')" class="glass-card p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="knight.png" class="category-img scale-110" alt="الفارس"></div>
+                <h3 class="font-bold text-xl">اشتراك الفارس</h3>
+                <p class="font-bold mt-2 gold-text">570 EGP</p>
+            </div>
+            <div onclick="showGame('yalla', 'vip_general')" class="glass-card p-8 rounded-2xl text-center cursor-pointer">
+                <div class="img-container"><img src="general.png" class="category-img scale-110" alt="اللواء"></div>
+                <h3 class="font-bold text-xl">اشتراك اللواء</h3>
+                <p class="font-bold mt-2 gold-text">1760 EGP</p>
+            </div>
+            <div onclick="contactManual('table')" class="glass-card p-8 rounded-2xl text-center cursor-pointer border-dashed border-yellow-500/50">
+                <div class="img-container"><img src="table.png" class="category-img opacity-80" alt="طاولة"></div>
+                <h3 class="font-bold text-xl">طاولة VIP</h3>
+                <p class="text-xs text-gray-400 mt-2 italic">تواصل عبر الواتساب</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-view" class="hidden">
+        <button id="back-btn" onclick="backFromGame()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة</button>
+        <div class="mb-8 max-w-md mx-auto">
+            <label class="block mb-2 font-bold text-sm">1. أدخل ID اللاعب:</label>
+            <input type="text" id="player-id" placeholder="اكتب الآيدي هنا..." class="w-full bg-black border border-gray-700 p-4 rounded-xl text-white focus:border-yellow-600 outline-none text-center text-xl tracking-widest font-bold">
+        </div>
+        <div id="packages-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"></div>
+    </div>
+
+    <div id="checkout-view" class="hidden max-w-lg mx-auto bg-gray-900/50 p-6 rounded-3xl border border-gray-800">
+        <h2 class="text-2xl font-bold mb-8 text-center gold-text uppercase italic">إتمام عملية التحويل 💰</h2>
+        <div class="space-y-4 mb-8">
+            <div class="bg-black/50 p-4 rounded-xl border-r-4 border-yellow-600 flex items-center gap-4">
+                <img src="payment-methods.png" class="w-12 h-12 object-contain" alt="الدفع">
+                <div><p class="text-xs text-gray-500 uppercase">Vodafone Cash</p><p class="text-lg font-bold">01007885684</p></div>
+            </div>
+        </div>
+        <div class="space-y-6">
+            <div>
+                <label class="block mb-2 text-sm font-bold">رقم محفظتك (11 رقم):</label>
+                <input type="number" id="sender-wallet" placeholder="010XXXXXXXX" class="w-full bg-black border border-gray-800 p-4 rounded-xl outline-none focus:border-yellow-600 text-center text-lg">
+            </div>
+            <div>
+                <label class="block mb-2 text-sm font-bold">ارفع صورة الوصل (اسكرين شوت):</label>
+                <input type="file" id="receipt-upload" accept="image/*" class="w-full bg-gray-800 p-3 rounded-xl">
+            </div>
+            <button onclick="processPayment()" class="w-full gold-bg text-black font-extrabold py-5 rounded-2xl text-xl shadow-lg shadow-yellow-600/20 uppercase">تأكيد العملية ⚡</button>
+        </div>
+    </div>
+</main>
+
+<div id="cart-sidebar" class="cart-sidebar p-6 flex flex-col">
+    <div class="flex justify-between items-center mb-8"><h2 class="text-xl font-bold italic gold-text">سلة التسوق 🛒</h2><i class="fas fa-times cursor-pointer text-2xl" onclick="toggleCart(false)"></i></div>
+    <div id="cart-items" class="flex-grow overflow-y-auto space-y-4"></div>
+    <div class="mt-8 border-t border-gray-800 pt-6">
+        <div class="flex justify-between text-gray-400 mb-2"><p>إجمالي الباقات:</p><p id="subtotal">0</p></div>
+        <div class="flex justify-between text-gray-400 mb-4"><p>رسوم خدمة:</p><p>10 EGP</p></div>
+        <div class="flex justify-between font-bold text-2xl gold-text mb-6"><p>الإجمالي:</p><p id="total-price">0</p></div>
+        <button onclick="goToCheckout()" class="w-full bg-white text-black font-extrabold py-4 rounded-xl">متابعة الدفع</button>
+    </div>
+</div>
+
+<div id="loading-screen" class="loading-screen text-center">
+    <div class="w-20 h-20 border-4 border-yellow-600 border-t-transparent rounded-full animate-spin mb-8"></div>
+    <p id="loading-text" class="text-xl font-bold gold-text">جاري مراجعة بيانات التحويل...</p>
+    <div class="w-64 bg-gray-900 h-1.5 rounded-full mt-8 overflow-hidden"><div id="progress-bar" class="bg-yellow-600 h-full w-0 transition-all duration-300"></div></div>
+</div>
+
+<div id="toast" class="toast font-bold"></div>
+
+<script>
+    let cart = [];
+    let currentCurrency = 'EGP';
+    const rates = { EGP: 1, SAR: 0.08, USD: 0.02 };
+    let activeGame = '';
+    let activeYallaTab = 'gems';
+
+    // المصفوفة المحدثة بالأسعار الجديدة "بالمشرط"
+    const packages = {
+        pubg: [
+            {name:'60 شدة',price:50},{name:'325 شدة',price:230},{name:'385 شدة',price:280},{name:'660 شدة',price:445},
+            {name:'720 شدة',price:495},{name:'1,320 شدة',price:890},{name:'1,800 شدة',price:1085},
+            {name:'2,460 شدة',price:1525},{name:'3,850 شدة',price:2130},{name:'8,100 شدة',price:4150},{name:'16,200 شدة',price:8300}
+        ],
+        yalla: {
+            gems: [
+                {name:'💎830',price:120},{name:'💎2,320',price:260},{name:'💎3,150',price:380},{name:'💎5,150',price:480},
+                {name:'💎7,470',price:740},{name:'💎10,300',price:960},{name:'💎13,580',price:1200},
+                {name:'💎16,730',price:1580},{name:'💎18,730',price:1680},{name:'💎27,640',price:2400},
+                {name:'💎32,790',price:2880},{name:'💎41,260',price:3600},{name:'💎55,800',price:4750},
+                {name:'💎121,000',price:10500},{name:'💎167,400',price:14250}
+            ],
+            gold: [
+                {name:'68 ألف🪙',price:130},{name:'223 ألف🪙',price:265},{name:'1.460 مليون🪙',price:500},
+                {name:'3.666 مليون🪙',price:1250},{name:'9.973 مليون🪙',price:2500},{name:'25 مليون🪙',price:4900}
+            ],
+            vip_knight: [{name:'اشتراك الفارس (VIP Knight)', price: 570}],
+            vip_general: [{name:'اشتراك اللواء (VIP General)', price: 1760}]
+        }
+    };
+
+    const users = ["أحمد محمود", "مصطفى كامل", "سارة علي", "إسلام الجارحي", "محمد الشناوي", "خالد يوسف", "زياد حاتم", "هشام محمد", "نادر المصري", "يحيى زكريا", "ياسين عبده", "هشام فوزي", "عمر خالد", "عبدالرحمن السيد", "مينا عطية", "كريم جمال", "سامح صبري", "وائل جلال", "أميرة حسن", "فاطمة الزهراء"];
+    const reviewTexts = ["أسرع شحن في مصر والله", "ثقة جداً والشدات وصلت في دقايق", "أرخص سعر جوهر لودو لقيته", "الخدمة ممتازة والتعامل محترم", "كنت خايف في الأول بس طلعوا رجالة", "دايماً بشحن من هنا والأسعار توب"];
+
+    function initReviews() {
+        const slider = document.getElementById('review-slider'); slider.innerHTML = '';
+        for(let i=0; i<40; i++) {
+            const name = users[Math.floor(Math.random()*users.length)];
+            slider.innerHTML += `<div class="min-w-[280px] glass-card p-5 rounded-2xl"><div class='text-yellow-500 mb-3 text-sm'>★★★★★</div><p class='text-sm mb-4'>${reviewTexts[Math.floor(Math.random()*reviewTexts.length)]}</p><p class='text-xs font-bold gold-text'>${name}</p></div>`;
+        }
+    }
+
+    function handleBackNavigation() {
+        window.history.pushState({view: 'home'}, '');
+        window.onpopstate = function(event) { goHome(); };
+    }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        const name = users[Math.floor(Math.random()*users.length)];
+        const all = [...packages.pubg, ...packages.yalla.gems, ...packages.yalla.gold];
+        const pkg = all[Math.floor(Math.random()*all.length)].name;
+        toast.innerHTML = `✅ <span class="gold-text">${name}</span> شحن <span class="gold-text">${pkg}</span> بنجاح!`;
+        toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 4000);
+    }
+
+    function updateCurrency() { currentCurrency = document.getElementById('currency').value; if(activeGame) renderPackages(); renderCart(); }
+    
+    function showYallaCategories() {
+        document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById('yalla-categories-view').classList.remove('hidden');
+    }
+
+    function showVipSubCategories() {
+        document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById('vip-sub-view').classList.remove('hidden');
+    }
+
+    function showGame(game, type = '') { 
+        activeGame = game; activeYallaTab = type;
+        document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById('game-view').classList.remove('hidden'); 
+        renderPackages();
+    }
+
+    function renderPackages() {
+        const grid = document.getElementById('packages-grid'); grid.innerHTML = '';
+        const items = activeGame === 'pubg' ? packages.pubg : packages.yalla[activeYallaTab];
+        items.forEach(pkg => {
+            const p = Math.round(pkg.price * rates[currentCurrency]);
+            grid.innerHTML += `<div class="glass-card p-5 rounded-2xl text-center"><p class="font-bold mb-3 text-sm">${pkg.name}</p><p class="gold-text font-bold mb-4">${p} ${currentCurrency}</p><button onclick="addToCart('${pkg.name}', ${pkg.price})" class="w-full bg-white text-black text-[11px] py-2 rounded-lg font-extrabold uppercase hover:bg-yellow-500 transition-colors">+ إضافة للسلة</button></div>`;
+        });
+    }
+
+    function contactManual(type) {
+        let msg = "";
+        if(type === 'royal') msg = "السلام عليكم، عايز استفسر عن شحن نقاط رويال في يلا لودو.";
+        else if(type === 'no-points') msg = "السلام عليكم، بخصوص عرض جواهر بدون نقاط المتاح في يلا لودو.";
+        else if(type === 'table') msg = "السلام عليكم، محتاج تفاصيل بخصوص عرض طاولة VIP في يلا لودو.";
+        window.location.href = `https://wa.me/201115616787?text=${encodeURIComponent(msg)}`;
+    }
+
+    function addToCart(name, price) { const id = document.getElementById('player-id').value; if(!id) return alert('يرجى إدخال الآيدي أولاً'); cart.push({ game: activeGame, name, price, id }); updateCartCount(); renderCart(); toggleCart(true); }
+    
+    function renderCart() {
+        const container = document.getElementById('cart-items'); container.innerHTML = ''; let subtotal = 0;
+        cart.forEach((item, index) => { const p = Math.round(item.price * rates[currentCurrency]); subtotal += item.price; container.innerHTML += `<div class="bg-black/50 p-4 rounded-xl border border-gray-800 relative"><i class="fas fa-trash-can absolute left-4 top-1/2 -translate-y-1/2 text-red-600 cursor-pointer" onclick="removeItem(${index})"></i><p class="text-sm font-bold">${item.name}</p><p class="text-[10px] text-gray-500">ID: ${item.id}</p><p class="gold-text text-sm font-bold mt-1">${p} ${currentCurrency}</p></div>`; });
+        document.getElementById('subtotal').innerText = `${Math.round(subtotal * rates[currentCurrency])} ${currentCurrency}`;
+        document.getElementById('total-price').innerText = `${Math.round((subtotal + 10) * rates[currentCurrency])} ${currentCurrency}`;
+    }
+
+    function processPayment() {
+        const wallet = document.getElementById('sender-wallet').value; const file = document.getElementById('receipt-upload').files[0];
+        if(wallet.length !== 11) return alert('❌ رقم المحفظة يجب أن يكون 11 رقم بالضبط!'); if(!file) return alert('يرجى رفع صورة الوصل');
+        document.getElementById('loading-screen').style.display = 'flex'; let prog = 0;
+        const interval = setInterval(() => {
+            prog += 2; document.getElementById('progress-bar').style.width = prog + '%';
+            if(prog >= 100) { clearInterval(interval); Tesseract.recognize(file, 'eng+ara').then(({ data: { text } }) => { 
+                if(text.includes('01007885684')) { sendToBot(wallet); } 
+                else { document.getElementById('loading-screen').style.display = 'none'; alert('❌ فشل التحقق: البيانات غير مطابقة للمحافظ الخاصة بنا.'); } 
+            }); }
+        }, 80);
+    }
+
+    async function sendToBot(wallet) {
+        const TELEGRAM_TOKEN = "8485213814:AAEd6S3duIJH7BzAbBdp2ftluv9vkuzdPNc";
+        const CHAT_ID = "6315356122"; 
+        const file = document.getElementById('receipt-upload').files[0];
+        let msg = `🔔 *طلب شحن جديد - Sh7na Max*\n\n`;
+        cart.forEach(i => msg += `🎮 اللعبة: ${i.game}\n📦 الباقة: ${i.name}\n🆔 ID: ${i.id}\n------------------\n`);
+        const total = cart.reduce((sum, i) => sum + i.price, 0) + 10;
+        msg += `💰 الإجمالي: ${total} EGP\n📱 محفظة العميل: ${wallet}\n🛡️ الحالة: تم التحقق بنجاح ✅`;
+        
+        try {
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' }) });
+            const formData = new FormData(); formData.append('chat_id', CHAT_ID); formData.append('photo', file);
+            await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
+        } catch (e) { console.error("Error sending to bot:", e); }
+        
+        window.location.href = `https://t.me/sh7namax`;
+    }
+
+    function toggleCart(s) { document.getElementById('cart-sidebar').classList.toggle('active', s); }
+    function updateCartCount() { document.getElementById('cart-count').innerText = cart.length; }
+    function goHome() { document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden')); document.getElementById('home-view').classList.remove('hidden'); }
+    function backFromGame() { if (activeYallaTab && activeYallaTab.startsWith('vip_')) showVipSubCategories(); else if (activeGame === 'yalla') showYallaCategories(); else goHome(); }
+    function goToCheckout() { if(cart.length===0) return alert('السلة فارغة!'); document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden')); document.getElementById('checkout-view').classList.remove('hidden'); }
+    function removeItem(i) { cart.splice(i, 1); renderCart(); updateCartCount(); }
+    window.onload = function() { initReviews(); handleBackNavigation(); setInterval(showToast, 6000); };
+</script>
+</body>
+</html>
