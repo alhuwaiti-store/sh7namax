@@ -106,17 +106,23 @@
         <h2 class="text-center text-2xl font-bold mb-8 gold-text">اشتراكات VIP الملكية 👑</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div onclick="showGame('yalla', 'vip_knight')" class="glass-card p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="knight.png" class="category-img scale-110" alt="الفارس"></div>
+                <div class="img-container">
+                    <img src="knight.png" onerror="this.src='Knight.png'; this.onerror=function(){this.src='https://via.placeholder.com/150?text=VIP+Knight';}" class="category-img scale-110" alt="الفارس">
+                </div>
                 <h3 class="font-bold text-xl">اشتراك الفارس</h3>
                 <p class="font-bold mt-2 gold-text">570 EGP</p>
             </div>
             <div onclick="showGame('yalla', 'vip_general')" class="glass-card p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="general.png" class="category-img scale-110" alt="اللواء"></div>
+                <div class="img-container">
+                    <img src="general.png" onerror="this.src='General.png'; this.onerror=function(){this.src='https://via.placeholder.com/150?text=VIP+General';}" class="category-img scale-110" alt="اللواء">
+                </div>
                 <h3 class="font-bold text-xl">اشتراك اللواء</h3>
                 <p class="font-bold mt-2 gold-text">1760 EGP</p>
             </div>
             <div onclick="contactManual('table')" class="glass-card p-8 rounded-2xl text-center cursor-pointer border-dashed border-yellow-500/50">
-                <div class="img-container"><img src="table.png" class="category-img opacity-80" alt="طاولة"></div>
+                <div class="img-container">
+                    <img src="table.png" onerror="this.src='Table.png'; this.onerror=function(){this.src='https://via.placeholder.com/150?text=VIP+Table';}" class="category-img opacity-80" alt="طاولة">
+                </div>
                 <h3 class="font-bold text-xl">طاولة VIP</h3>
                 <p class="text-xs text-gray-400 mt-2 italic">تواصل عبر الواتساب</p>
             </div>
@@ -180,7 +186,6 @@
     let activeGame = '';
     let activeYallaTab = 'gems';
 
-    // المصفوفة المحدثة بالأسعار الجديدة "بالمشرط"
     const packages = {
         pubg: [
             {name:'60 شدة',price:50},{name:'325 شدة',price:230},{name:'385 شدة',price:280},{name:'660 شدة',price:445},
