@@ -3,320 +3,1216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sh7naMax | شحن ألعاب</title>
+    <title>متجر الحويطي | شحن الألعاب</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap');
+        html, body { max-width: 100vw; overflow-x: hidden; }
         body { font-family: 'Cairo', sans-serif; background-color: #0a0a0a; color: #ffffff; margin: 0; overflow-x: hidden; }
         .gold-text { color: #d4af37; }
         .gold-bg { background-color: #d4af37; }
-        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.2); transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.2); transition: 0.3s; }
         .glass-card:hover { border-color: #d4af37; transform: translateY(-5px); }
-        .img-container { width: 100%; display: flex; justify-content: center; align-items: center; margin-bottom: 1rem; }
-        .category-img { width: 80px; height: 80px; object-fit: contain; transition: 0.3s; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
-        @media (min-width: 768px) { .category-img { width: 130px; height: 130px; } }
         .coming-soon { opacity: 0.4; pointer-events: none; position: relative; }
         .coming-soon::after { content: "قريباً"; position: absolute; top: 10px; right: 10px; background: #d4af37; color: black; padding: 2px 10px; font-size: 12px; transform: rotate(15deg); font-weight: bold; }
-        .cart-sidebar { position: fixed; left: -100%; top: 0; width: 350px; height: 100%; background: #111; z-index: 1000; transition: 0.5s; box-shadow: 5px 0 20px rgba(0,0,0,0.8); }
+        .cart-sidebar { position: fixed; left: -100%; top: 0; width: 350px; max-width: 92vw; height: 100%; background: #111; z-index: 1000; transition: 0.5s; box-shadow: 5px 0 20px rgba(0,0,0,0.8); }
         .cart-sidebar.active { left: 0; }
         .loading-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; }
-        .toast { position: fixed; bottom: 20px; right: 20px; background: #1a1a1a; border-right: 4px solid #d4af37; padding: 15px; border-radius: 8px; display: none; z-index: 3000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .floating-cart-btn { position: fixed; bottom: 20px; left: 20px; z-index: 950; box-shadow: 0 10px 25px rgba(212, 175, 55, 0.35); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     </style>
 </head>
 <body>
 
-<nav class="p-4 border-b border-gray-800 flex justify-between items-center sticky top-0 bg-[#0a0a0a] z-50">
-    <div class="flex items-center gap-4">
-        <h1 class="text-xl md:text-2xl font-bold italic tracking-tighter uppercase gold-text">Sh7naMax</h1>
-        <a href="https://wa.me/201115616787" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-full text-xs md:text-sm flex items-center gap-2">
+<nav class="p-3 md:p-4 border-b border-gray-800 sticky top-0 bg-[#0a0a0a] z-50 space-y-2.5">
+    <div class="text-center">
+        <h1 onclick="showHomeView()" class="text-lg sm:text-xl md:text-2xl font-bold italic tracking-tighter uppercase cursor-pointer inline-block">
+            متجر <span class="gold-text">الحويطي</span>
+        </h1>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+        <button onclick="openBalanceSection()" class="bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-600/50 text-yellow-400 px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0">
+            <i class="fas fa-wallet"></i>
+            <span>الرصيد</span>
+            <span id="nav-balance-val" class="bg-yellow-600 text-black px-1.5 py-0.5 rounded-lg text-[11px] font-bold">0</span>
+        </button>
+
+        <a href="https://wa.me/201016951659" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
             <i class="fab fa-whatsapp"></i> الدعم الفني
         </a>
-    </div>
-    <div class="flex items-center gap-4">
-        <select id="currency" onchange="updateCurrency()" class="bg-black border border-gray-700 text-xs rounded p-1">
+
+        <select id="currency" onchange="updateCurrency()" class="bg-black border border-gray-700 text-xs sm:text-sm rounded-xl px-2 py-1 shrink-0">
             <option value="EGP">EGP</option><option value="SAR">SAR</option><option value="USD">USD</option>
         </select>
-        <div class="relative cursor-pointer" onclick="toggleCart(true)">
-            <i class="fas fa-shopping-cart text-xl gold-text"></i>
-            <span id="cart-count" class="absolute -top-2 -left-2 bg-red-600 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold">0</span>
+
+        <div class="relative cursor-pointer flex items-center justify-center bg-gray-900 border border-gray-700 px-2.5 py-1 rounded-xl shrink-0" onclick="toggleCart(true)">
+            <i class="fas fa-shopping-cart text-base sm:text-lg gold-text"></i>
+            <span id="cart-count" class="mr-1.5 bg-red-600 text-white text-[11px] rounded-full px-1.5 py-0.5 font-bold leading-none">0</span>
         </div>
     </div>
 </nav>
 
-<main id="app" class="p-4 md:p-8 max-w-6xl mx-auto">
+<main id="app" class="p-3 sm:p-4 md:p-8 max-w-6xl mx-auto w-full">
+    <div id="balance-view" class="hidden w-full max-w-xl mx-auto">
+        <div id="account-auth-box" class="glass-card p-4 sm:p-6 rounded-3xl">
+            <button onclick="showHomeView()" class="mb-5 text-gray-400 hover:text-white flex items-center gap-2 text-xs">
+                <i class="fas fa-arrow-right"></i> العودة
+            </button>
+
+            <div class="flex gap-2 mb-6">
+                <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm gold-bg text-black">إنشاء حساب جديد</button>
+                <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gray-900 text-gray-300 border border-gray-700">تسجيل دخول</button>
+            </div>
+
+            <div id="register-form" class="space-y-4">
+                <p class="text-xs text-gray-400">أنشئ حسابك ليتولد لك ID ثابت ويُحفظ حسابك.</p>
+                <input type="text" id="reg-username" placeholder="اسم المستخدم (Username)" class="w-full bg-black border border-gray-700 p-3.5 rounded-xl text-sm outline-none focus:border-yellow-600">
+                <input type="password" id="reg-password" placeholder="كلمة المرور (Password)" class="w-full bg-black border border-gray-700 p-3.5 rounded-xl text-sm outline-none focus:border-yellow-600">
+                <button onclick="createAccountInDb()" class="w-full gold-bg text-black font-bold py-3.5 rounded-xl text-sm">إنشاء الحساب</button>
+                <div id="reg-feedback" class="text-xs font-bold min-h-[20px]"></div>
+            </div>
+
+            <div id="login-form" class="hidden space-y-4">
+                <p class="text-xs text-gray-400">ادخل باسم المستخدم وكلمة المرور للوصول لرصيدك وبياناتك.</p>
+                <input type="text" id="login-username" placeholder="اسم المستخدم (Username)" class="w-full bg-black border border-gray-700 p-3.5 rounded-xl text-sm outline-none focus:border-yellow-600">
+                <input type="password" id="login-password" placeholder="كلمة المرور (Password)" class="w-full bg-black border border-gray-700 p-3.5 rounded-xl text-sm outline-none focus:border-yellow-600">
+                <button onclick="loginAccountFromDb()" class="w-full bg-white text-black font-bold py-3.5 rounded-xl text-sm">دخول إلى الحساب</button>
+                <div id="login-feedback" class="text-xs font-bold text-red-400 min-h-[20px]"></div>
+            </div>
+        </div>
+
+        <div id="account-wallet-box" class="hidden glass-card p-4 sm:p-6 rounded-3xl space-y-5">
+            <div class="flex justify-between items-center gap-2">
+                <button onclick="showHomeView()" class="text-gray-400 hover:text-white flex items-center gap-2 text-xs">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+                <button onclick="logoutAccount()" class="text-xs bg-gray-900 border border-gray-700 px-3 py-1.5 rounded-xl text-gray-300 hover:text-white">خروج</button>
+            </div>
+
+            <div class="bg-black/60 p-4 rounded-2xl border border-gray-800">
+                <p class="text-xs text-gray-400 truncate">المستخدم: <span id="active-username" class="text-white font-bold"></span></p>
+                <p class="text-xs text-yellow-400 font-bold mt-1">ID الحساب: <span id="active-userid" class="select-all"></span></p>
+            </div>
+
+            <div class="bg-black/60 p-5 rounded-2xl border border-gray-800 flex items-center justify-between gap-3">
+                <div class="text-right min-w-0">
+                    <p class="text-xs text-gray-400 mb-1">الرصيد</p>
+                    <p id="wallet-balance-amount" class="text-xl sm:text-2xl font-bold gold-text truncate">0.00 EGP</p>
+                </div>
+                <button onclick="refreshBalanceView(true)" class="text-xs bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 px-3.5 py-2.5 rounded-xl font-bold shrink-0">
+                    <i class="fas fa-sync-alt ml-1"></i> تحديث
+                </button>
+            </div>
+
+            <button onclick="openBalanceScreen('screen-deposit-amount')" class="w-full gold-bg text-black font-bold py-4 rounded-2xl text-sm">
+                إضافة رصيد
+            </button>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="openBalanceScreen('screen-cashback')" class="glass-card p-3.5 rounded-2xl text-center">
+                    <p class="font-bold text-xs sm:text-sm gold-text">كاش باك</p>
+                    <p id="cashback-summary-val" class="text-[11px] text-gray-300 mt-1 truncate">0.00 EGP</p>
+                </button>
+                <button onclick="openBalanceScreen('screen-details')" class="glass-card p-3.5 rounded-2xl text-center">
+                    <p class="font-bold text-xs sm:text-sm gold-text">تفاصيل الرصيد</p>
+                    <p class="text-[11px] text-gray-300 mt-1">العمليات (+ / -)</p>
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-deposit-amount" class="hidden glass-card p-4 sm:p-6 rounded-3xl space-y-5">
+            <button onclick="openBalanceScreen('account-wallet-box')" class="text-gray-400 hover:text-white flex items-center gap-2 text-xs">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+
+            <h3 class="text-lg font-bold gold-text">إضافة رصيد</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs text-gray-300 font-bold mb-2">الرصيد الصافي (من 5 إلى 10,000 EGP)</label>
+                    <input type="number" id="net-deposit-input" oninput="calcPaidBalance()" placeholder="مثال: 100" class="w-full bg-black border border-gray-700 p-3.5 rounded-xl text-white font-bold outline-none focus:border-yellow-600">
+                </div>
+                <div>
+                    <label class="block text-xs text-yellow-400 font-bold mb-2">الرصيد المدفوع</label>
+                    <input type="text" id="paid-deposit-output" readonly value="0" class="w-full bg-black border border-gray-800 p-3.5 rounded-xl gold-text font-bold outline-none">
+                </div>
+            </div>
+
+            <button onclick="goToPaymentMethodsScreen()" class="w-full bg-white text-black font-bold py-3.5 rounded-xl text-sm">
+                تأكيد
+            </button>
+        </div>
+
+        <div id="screen-payment-methods" class="hidden glass-card p-4 sm:p-6 rounded-3xl space-y-5">
+            <button onclick="openBalanceScreen('screen-deposit-amount')" class="text-gray-400 hover:text-white flex items-center gap-2 text-xs">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+
+            <p class="text-sm font-bold gold-text">طرق الدفع المتاحة</p>
+
+            <div class="grid grid-cols-3 gap-2">
+                <button id="cat-btn-ewallet" onclick="selectPaymentCategory('ewallet')" class="p-2.5 rounded-xl bg-yellow-600/20 border border-yellow-500 text-yellow-300 text-[11px] sm:text-xs font-bold">
+                    محفظة إلكترونية
+                </button>
+                <button id="cat-btn-bank" onclick="selectPaymentCategory('bank')" class="p-2.5 rounded-xl bg-gray-900/60 border border-gray-800 text-gray-500 text-[11px] sm:text-xs font-bold">
+                    حساب بنكي
+                </button>
+                <button id="cat-btn-crypto" onclick="selectPaymentCategory('crypto')" class="p-2.5 rounded-xl bg-gray-900/60 border border-gray-800 text-gray-500 text-[11px] sm:text-xs font-bold">
+                    عملات رقمية
+                </button>
+            </div>
+
+            <div id="ewallet-options" class="bg-gray-900/90 p-4 rounded-2xl border border-gray-800 space-y-3">
+                <label class="block text-xs font-bold text-gray-300">اختر شركة المحفظة الإلكترونية:</label>
+                <select id="ewallet-provider" onchange="updateEwalletInstructionHint()" class="w-full bg-black border border-gray-700 p-3 rounded-xl text-xs font-bold text-white outline-none focus:border-yellow-600">
+                    <option value="vf_cash">فودافون كاش (010xxxxxxxx)</option>
+                    <option value="or_cash">أورنج كاش (012xxxxxxxx)</option>
+                    <option value="et_cash">اتصالات كاش (011xxxxxxxx)</option>
+                </select>
+                <p id="ewallet-instruction-hint" class="text-xs font-bold text-yellow-400">
+                    اطلب الكود *9*1# على هاتفك واكتب الرقم السري لمحفظتك لتأكيد السحب خلال 60 ثانية.
+                </p>
+            </div>
+
+            <div id="bank-options" class="hidden bg-gray-900/90 p-4 rounded-2xl border border-gray-800 space-y-2 text-center">
+                <p class="text-xs font-bold text-gray-400">الحسابات البنكية غير مفعلة حالياً</p>
+                <p class="text-[11px] text-gray-500">يرجى استخدام المحفظة الإلكترونية لإتمام الإيداع الفوري.</p>
+            </div>
+
+            <div id="crypto-options" class="hidden bg-gray-900/90 p-4 rounded-2xl border border-gray-800 space-y-2 text-center">
+                <p class="text-xs font-bold text-gray-400">العملات الرقمية غير مفعلة حالياً</p>
+                <p class="text-[11px] text-gray-500">يرجى استخدام المحفظة الإلكترونية لإتمام الإيداع الفوري.</p>
+            </div>
+
+            <div id="ewallet-checkout-form" class="space-y-4 pt-2">
+                <div>
+                    <label class="block text-xs font-bold mb-1">رقم هاتف المحفظة (11 رقم بالظبط):</label>
+                    <input type="number" id="balance-sender-wallet" placeholder="010XXXXXXXX" class="w-full bg-black border border-gray-700 p-3.5 rounded-xl text-sm outline-none focus:border-yellow-600">
+                </div>
+                <button onclick="startSha7nawyPayment()" class="w-full gold-bg text-black font-extrabold py-4 rounded-2xl text-sm">
+                    تأكيد الدفع عبر شحناوي ⚡
+                </button>
+                <div id="balance-method-error" class="text-xs font-bold text-red-400 min-h-[20px]"></div>
+            </div>
+        </div>
+
+        <div id="screen-gateway-pending" class="hidden glass-card p-5 sm:p-6 rounded-3xl space-y-5 text-center">
+            <div class="w-16 h-16 mx-auto rounded-full bg-yellow-500/20 border border-yellow-400 flex items-center justify-center text-yellow-400 text-2xl animate-pulse">
+                <i class="fas fa-mobile-screen-button"></i>
+            </div>
+
+            <div class="space-y-1">
+                <h3 class="text-lg sm:text-xl font-bold gold-text">بانتظار موافقتك على المحفظة</h3>
+                <p id="gateway-instruction-text" class="text-xs sm:text-sm font-bold text-emerald-400 leading-relaxed">
+                    اطلب *9*1# خلال دقيقة واحدة لتأكيد طلب السحب
+                </p>
+            </div>
+
+            <div class="bg-black/70 border border-yellow-600/40 rounded-2xl p-4 space-y-2">
+                <p class="text-xs text-gray-400">الوقت المتبقي للتأكيد</p>
+                <p id="gateway-countdown" class="text-3xl font-extrabold gold-text tracking-wider">01:00</p>
+                <p id="gateway-ref-display" class="text-[11px] text-gray-400 select-all">المرجع: ---</p>
+            </div>
+
+            <p id="gateway-status-msg" class="text-xs font-bold text-gray-300 min-h-[20px]">
+                أكّد الطلب من هاتفك ثم اضغط على زر التحقق أو انتظر الفحص التلقائي.
+            </p>
+
+            <div class="space-y-2.5">
+                <button id="gateway-confirm-btn" onclick="manualConfirmSha7nawyPayment()" class="w-full gold-bg text-black font-extrabold py-3.5 rounded-2xl text-sm">
+                    لقد أكدت الدفع من المحفظة ✓
+                </button>
+                <button onclick="cancelOrBackFromGateway()" class="w-full bg-gray-900 border border-gray-700 text-gray-300 font-bold py-3 rounded-xl text-xs">
+                    إلغاء / رجوع
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-cashback" class="hidden glass-card p-4 sm:p-6 rounded-3xl space-y-4">
+            <button onclick="openBalanceScreen('account-wallet-box')" class="text-gray-400 hover:text-white flex items-center gap-2 text-xs">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+            <h3 class="text-lg font-bold gold-text">كاش باك</h3>
+            <div class="bg-black/60 p-5 rounded-2xl border border-gray-800 space-y-2 text-center">
+                <p class="text-xs text-gray-400">رصيد الكاش باك الحالي</p>
+                <p id="cashback-exact-val" class="text-2xl font-bold text-emerald-400">0.00 EGP</p>
+                <p class="text-xs text-gray-500">نسبة الكاش باك المحددة مبدئياً: 0.25%</p>
+            </div>
+        </div>
+
+        <div id="screen-details" class="hidden glass-card p-4 sm:p-6 rounded-3xl space-y-4">
+            <button onclick="openBalanceScreen('account-wallet-box')" class="text-gray-400 hover:text-white flex items-center gap-2 text-xs">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+            <h3 class="text-lg font-bold gold-text">تفاصيل الرصيد</h3>
+            <div id="balance-ledger-items" class="space-y-2 text-xs max-h-96 overflow-y-auto"></div>
+        </div>
+
+        <div id="screen-gateway-approved" class="hidden glass-card p-6 rounded-3xl text-center space-y-5">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400 text-2xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 id="gateway-approved-title" class="text-xl font-bold text-emerald-400">تم الشحن</h3>
+            <button onclick="acknowledgeGatewayApproved()" class="w-full gold-bg text-black font-extrabold py-3.5 rounded-2xl text-sm">
+                موافق
+            </button>
+        </div>
+
+        <div id="screen-gateway-retry" class="hidden glass-card p-6 rounded-3xl text-center space-y-5">
+            <div class="w-16 h-16 mx-auto rounded-full bg-red-500/20 border border-red-400 flex items-center justify-center text-red-400 text-2xl">
+                <i class="fas fa-redo"></i>
+            </div>
+            <h3 id="gateway-retry-text" class="text-lg sm:text-xl font-bold text-red-400 leading-relaxed">انتهت مدة التأكيد</h3>
+            <button onclick="acknowledgeGatewayRetry()" class="w-full bg-white text-black font-extrabold py-3.5 rounded-2xl text-sm">
+                إعادة المحاولة
+            </button>
+        </div>
+    </div>
+
     <div id="home-view">
-        <h2 class="text-center text-2xl md:text-3xl font-bold mb-10">بوابتك لشحن الألعاب المعتمدة ⚡</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-            <div onclick="showGame('pubg')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="pubg-logo.png" class="category-img" alt="ببجي"></div>
-                <h3 class="font-bold text-lg">ببجي موبايل</h3>
+        <h2 class="text-center text-xl sm:text-2xl md:text-3xl font-bold mb-8">بوابتك لشحن الألعاب المعتمدة ⚡</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-8">
+            <div onclick="showGame('pubg')" class="glass-card p-4 sm:p-6 rounded-2xl text-center cursor-pointer">
+                <i class="fas fa-crosshairs text-3xl sm:text-4xl mb-3 sm:mb-4 gold-text"></i>
+                <h3 class="font-bold text-sm sm:text-lg">ببجي موبايل</h3>
             </div>
-            <div onclick="showYallaCategories()" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="yalla-logo.png" class="category-img" alt="يلا لودو"></div>
-                <h3 class="font-bold text-lg">يلا لودو</h3>
+            <div onclick="showGame('yalla')" class="glass-card p-4 sm:p-6 rounded-2xl text-center cursor-pointer">
+                <i class="fas fa-dice text-3xl sm:text-4xl mb-3 sm:mb-4 gold-text"></i>
+                <h3 class="font-bold text-sm sm:text-lg">يلا لودو</h3>
             </div>
-            <div class="glass-card p-4 md:p-8 rounded-2xl text-center coming-soon">
-                <div class="img-container"><img src="freefire-logo.png" class="category-img grayscale" alt="فري فاير"></div>
-                <h3 class="font-bold">فري فاير</h3>
-            </div>
-            <div class="glass-card p-4 md:p-8 rounded-2xl text-center coming-soon">
-                <div class="img-container"><img src="tiktok-logo.png" class="category-img grayscale" alt="تيك توك"></div>
-                <h3 class="font-bold">تيك توك</h3>
-            </div>
-        </div>
-        <div class="mt-20">
-            <h3 class="text-xl font-bold mb-6 text-center italic">آراء عملائنا ⭐</h3>
-            <div id="review-slider" class="flex gap-4 overflow-x-auto pb-6 no-scrollbar"></div>
-        </div>
-    </div>
-
-    <div id="yalla-categories-view" class="hidden">
-        <button onclick="goHome()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button>
-        <h2 class="text-center text-2xl font-bold mb-8 gold-text">اختر قسم الشحن 🎮</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-            <div onclick="showGame('yalla', 'gems')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="gems.png" class="category-img" alt="جواهر"></div>
-                <h3 class="font-bold">جواهر</h3>
-            </div>
-            <div onclick="showGame('yalla', 'gold')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="gold.png" class="category-img" alt="ذهب"></div>
-                <h3 class="font-bold">ذهب</h3>
-            </div>
-            <div onclick="showVipSubCategories()" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="vip.png" class="category-img" alt="VIP"></div>
-                <h3 class="font-bold">VIP</h3>
-            </div>
-            <div onclick="contactManual('royal')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="royal.png" class="category-img" alt="رويال"></div>
-                <h3 class="font-bold">نقاط رويال</h3>
-            </div>
-            <div onclick="contactManual('no-points')" class="glass-card p-4 md:p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container"><img src="no-points.png" class="category-img" alt="بدون نقاط"></div>
-                <h3 class="font-bold leading-tight">جواهر بدون نقاط</h3>
-            </div>
-        </div>
-    </div>
-
-    <div id="vip-sub-view" class="hidden">
-        <button onclick="showYallaCategories()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة للأقسام</button>
-        <h2 class="text-center text-2xl font-bold mb-8 gold-text">اشتراكات VIP الملكية 👑</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div onclick="showGame('yalla', 'vip_knight')" class="glass-card p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container">
-                    <img src="knight.png" onerror="this.src='Knight.png'; this.onerror=function(){this.src='https://via.placeholder.com/150?text=VIP+Knight';}" class="category-img scale-110" alt="الفارس">
-                </div>
-                <h3 class="font-bold text-xl">اشتراك الفارس</h3>
-                <p class="font-bold mt-2 gold-text">570 EGP</p>
-            </div>
-            <div onclick="showGame('yalla', 'vip_general')" class="glass-card p-8 rounded-2xl text-center cursor-pointer">
-                <div class="img-container">
-                    <img src="general.png" onerror="this.src='General.png'; this.onerror=function(){this.src='https://via.placeholder.com/150?text=VIP+General';}" class="category-img scale-110" alt="اللواء">
-                </div>
-                <h3 class="font-bold text-xl">اشتراك اللواء</h3>
-                <p class="font-bold mt-2 gold-text">1760 EGP</p>
-            </div>
-            <div onclick="contactManual('table')" class="glass-card p-8 rounded-2xl text-center cursor-pointer border-dashed border-yellow-500/50">
-                <div class="img-container">
-                    <img src="table.png" onerror="this.src='Table.png'; this.onerror=function(){this.src='https://via.placeholder.com/150?text=VIP+Table';}" class="category-img opacity-80" alt="طاولة">
-                </div>
-                <h3 class="font-bold text-xl">طاولة VIP</h3>
-                <p class="text-xs text-gray-400 mt-2 italic">تواصل عبر الواتساب</p>
-            </div>
+            <div class="glass-card p-4 sm:p-6 rounded-2xl text-center coming-soon"><i class="fas fa-fire text-3xl sm:text-4xl mb-3 sm:mb-4 gold-text"></i><h3 class="font-bold text-sm sm:text-base">فري فاير</h3></div>
+            <div class="glass-card p-4 sm:p-6 rounded-2xl text-center coming-soon"><i class="fab fa-tiktok text-3xl sm:text-4xl mb-3 sm:mb-4 gold-text"></i><h3 class="font-bold text-sm sm:text-base">تيك توك</h3></div>
         </div>
     </div>
 
     <div id="game-view" class="hidden">
-        <button id="back-btn" onclick="backFromGame()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة</button>
-        <div class="mb-8 max-w-md mx-auto">
+        <button onclick="goBack()" class="mb-6 text-gray-400 hover:text-white flex items-center gap-2"><i class="fas fa-arrow-right"></i> العودة</button>
+        <div class="mb-8">
             <label class="block mb-2 font-bold text-sm">1. أدخل ID اللاعب:</label>
-            <input type="text" id="player-id" placeholder="اكتب الآيدي هنا..." class="w-full bg-black border border-gray-700 p-4 rounded-xl text-white focus:border-yellow-600 outline-none text-center text-xl tracking-widest font-bold">
+            <input type="number" id="player-id" oninput="verifyPlayerId()" placeholder="اكتب الآيدي هنا..." class="w-full bg-black border border-gray-700 p-4 rounded-xl text-white focus:border-yellow-600 outline-none">
+            <div id="player-name-display" class="mt-2 text-sm font-bold min-h-[20px]"></div>
         </div>
-        <div id="packages-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"></div>
+        <div id="yalla-tabs" class="flex gap-2 mb-6 hidden">
+            <button onclick="filterYalla('gems')" class="flex-1 p-2 border border-gray-700 rounded bg-gray-900 font-bold text-xs sm:text-sm">مجوهرات</button>
+            <button onclick="filterYalla('gold')" class="flex-1 p-2 border border-gray-700 rounded bg-gray-900 font-bold text-xs sm:text-sm">ذهب</button>
+            <button onclick="filterYalla('vip')" class="flex-1 p-2 border border-gray-700 rounded bg-gray-900 font-bold text-xs sm:text-sm">الاشتراكات</button>
+        </div>
+        <div id="packages-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4"></div>
+        <div id="yalla-vip-table" class="mt-10 hidden text-center">
+            <a href="https://wa.me/201016951659" class="bg-yellow-600 text-black px-10 py-4 rounded-full font-bold shadow-lg inline-block">طاولة VIP</a>
+        </div>
     </div>
 
-    <div id="checkout-view" class="hidden max-w-lg mx-auto bg-gray-900/50 p-6 rounded-3xl border border-gray-800">
-        <h2 class="text-2xl font-bold mb-8 text-center gold-text uppercase italic">إتمام عملية التحويل 💰</h2>
-        <div class="space-y-4 mb-8">
-            <div class="bg-black/50 p-4 rounded-xl border-r-4 border-yellow-600 flex items-center gap-4">
-                <img src="payment-methods.png" class="w-12 h-12 object-contain" alt="الدفع">
-                <div><p class="text-xs text-gray-500 uppercase">Vodafone Cash</p><p class="text-lg font-bold">01007885684</p></div>
+    <div id="checkout-view" class="hidden max-w-lg mx-auto bg-gray-900/50 p-4 sm:p-6 rounded-3xl border border-gray-800 space-y-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-center gold-text">إتمام الشحن من الرصيد</h2>
+
+        <div class="bg-black/60 p-4 rounded-2xl border border-gray-800 space-y-2 text-sm">
+            <div class="flex justify-between text-gray-300">
+                <span>رصيد الحساب المتاح:</span>
+                <span id="checkout-available-balance" class="font-bold text-emerald-400">0.00 EGP</span>
+            </div>
+            <div class="flex justify-between text-gray-400">
+                <span>إجمالي الباقات:</span>
+                <span id="checkout-subtotal-val" class="font-bold text-white">0.00 EGP</span>
+            </div>
+            <div class="flex justify-between text-gray-400">
+                <span>رسوم شحن:</span>
+                <span id="checkout-fee-val" class="font-bold text-yellow-400">0.00 EGP</span>
+            </div>
+            <div class="flex justify-between text-base font-bold gold-text pt-2 border-t border-gray-800">
+                <span>الإجمالي المطلوب:</span>
+                <span id="checkout-grand-total-val">0.00 EGP</span>
             </div>
         </div>
-        <div class="space-y-6">
-            <div>
-                <label class="block mb-2 text-sm font-bold">رقم محفظتك (11 رقم):</label>
-                <input type="number" id="sender-wallet" placeholder="010XXXXXXXX" class="w-full bg-black border border-gray-800 p-4 rounded-xl outline-none focus:border-yellow-600 text-center text-lg">
-            </div>
-            <div>
-                <label class="block mb-2 text-sm font-bold">ارفع صورة الوصل (اسكرين شوت):</label>
-                <input type="file" id="receipt-upload" accept="image/*" class="w-full bg-gray-800 p-3 rounded-xl">
-            </div>
-            <button onclick="processPayment()" class="w-full gold-bg text-black font-extrabold py-5 rounded-2xl text-xl shadow-lg shadow-yellow-600/20 uppercase">تأكيد العملية ⚡</button>
-        </div>
+
+        <div id="checkout-balance-warning" class="text-xs font-bold text-red-400 min-h-[20px]"></div>
+
+        <button onclick="processPayment()" class="w-full gold-bg text-black font-extrabold py-4 rounded-2xl text-base">
+            تأكيد الشحن من الرصيد ⚡
+        </button>
     </div>
 </main>
+
+<button id="floating-cart-btn" onclick="toggleCart(true)" class="hidden floating-cart-btn gold-bg text-black font-extrabold px-4 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-2">
+    <i class="fas fa-shopping-cart"></i>
+    <span>السلة</span>
+    <span id="floating-cart-count" class="bg-black text-yellow-400 px-2 py-0.5 rounded-full text-xs">0</span>
+    <span id="floating-cart-total" class="text-xs font-bold">0 EGP</span>
+</button>
 
 <div id="cart-sidebar" class="cart-sidebar p-6 flex flex-col">
     <div class="flex justify-between items-center mb-8"><h2 class="text-xl font-bold italic gold-text">سلة التسوق 🛒</h2><i class="fas fa-times cursor-pointer text-2xl" onclick="toggleCart(false)"></i></div>
     <div id="cart-items" class="flex-grow overflow-y-auto space-y-4"></div>
     <div class="mt-8 border-t border-gray-800 pt-6">
         <div class="flex justify-between text-gray-400 mb-2"><p>إجمالي الباقات:</p><p id="subtotal">0</p></div>
-        <div class="flex justify-between text-gray-400 mb-4"><p>رسوم خدمة:</p><p>10 EGP</p></div>
+        <div class="flex justify-between text-gray-400 mb-4"><p>رسوم شحن:</p><p id="shipping-fee-display">0</p></div>
         <div class="flex justify-between font-bold text-2xl gold-text mb-6"><p>الإجمالي:</p><p id="total-price">0</p></div>
         <button onclick="goToCheckout()" class="w-full bg-white text-black font-extrabold py-4 rounded-xl">متابعة الدفع</button>
     </div>
 </div>
 
-<div id="loading-screen" class="loading-screen text-center">
+<div id="loading-screen" class="loading-screen text-center px-4">
     <div class="w-20 h-20 border-4 border-yellow-600 border-t-transparent rounded-full animate-spin mb-8"></div>
-    <p id="loading-text" class="text-xl font-bold gold-text">جاري مراجعة بيانات التحويل...</p>
-    <div class="w-64 bg-gray-900 h-1.5 rounded-full mt-8 overflow-hidden"><div id="progress-bar" class="bg-yellow-600 h-full w-0 transition-all duration-300"></div></div>
+    <p id="loading-text" class="text-xl font-bold gold-text">جاري الشحن</p>
+    <div class="w-64 bg-gray-900 h-1.5 rounded-full mt-8 overflow-hidden"><div id="progress-bar" class="bg-yellow-600 h-full w-2/3 animate-pulse transition-all duration-300"></div></div>
 </div>
 
-<div id="toast" class="toast font-bold"></div>
-
 <script>
+    const SHA7NAWY_PUBLIC_KEY = "gnDT9ylUrq9a8HaAcPGmqou1IuG3QJUG4O6KxsqobYiWlJRSUFjQlD4BGe62bSu3Vaons2VIjgDlCjkUCQFVpe9VbUk3cTyouBa5";
+    const SHA7NAWY_BASE_URL = "https://gate.sha7nawy.com/api/v2";
+    const SHA7NAWY_APP_NAME = "HuwaitiStore";
+    const GATEWAY_TIMEOUT_SECONDS = 60;
+    const workerUrl = "https://bitter-firefly-cebb.a71760670.workers.dev/";
+
+    const GATEWAY_APPROVED_KEYWORD = "تم الشحن";
+    const CASHBACK_RATE = 0.0025;
+    const DEPOSIT_FEE_RATE = 0.01;
+    const ORDER_SHIPPING_FEE_RATE = 0.01;
+    const MIN_GATEWAY_AMOUNT = 5;
+    const MAX_GATEWAY_AMOUNT = 10000;
+    const LOCAL_DB_KEY = "huwaiti_store_db_v11";
+
     let cart = [];
     let currentCurrency = 'EGP';
     const rates = { EGP: 1, SAR: 0.08, USD: 0.02 };
     let activeGame = '';
-    let activeYallaTab = 'gems';
+    let lastFetchedName = "";
+
+    const balanceScreens = [
+        'account-auth-box',
+        'account-wallet-box',
+        'screen-deposit-amount',
+        'screen-payment-methods',
+        'screen-gateway-pending',
+        'screen-cashback',
+        'screen-details',
+        'screen-gateway-approved',
+        'screen-gateway-retry'
+    ];
+
+    let selectedPayCategory = 'ewallet';
+    let lastNetDeposit = 0;
+    let lastPaidDeposit = 0;
+    let activePendingReqId = null;
+    let activeGatewayReference = null;
+    let gatewayPollTimer = null;
+    let gatewayCountdownTimer = null;
+    let remainingGatewaySeconds = GATEWAY_TIMEOUT_SECONDS;
+    let isConfirmingGateway = false;
+
+    let storeDb = JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || '{"currentUserId": null, "accounts": {}, "ledger": []}');
+
+    function getCartSubtotalEgp() {
+        return +cart.reduce((sum, i) => sum + Number(i.price || 0), 0).toFixed(2);
+    }
+
+    function getOrderShippingFeeEgp(subtotal = getCartSubtotalEgp()) {
+        return +(subtotal * ORDER_SHIPPING_FEE_RATE).toFixed(2);
+    }
+
+    function getOrderGrandTotalEgp(subtotal = getCartSubtotalEgp()) {
+        return +(subtotal + getOrderShippingFeeEgp(subtotal)).toFixed(2);
+    }
+
+    function updateFloatingCartButton() {
+        const btn = document.getElementById('floating-cart-btn');
+        const countEl = document.getElementById('floating-cart-count');
+        const totalEl = document.getElementById('floating-cart-total');
+        if (!btn) return;
+
+        if (!cart.length) {
+            btn.classList.add('hidden');
+            return;
+        }
+
+        const grandTotal = Math.round(getOrderGrandTotalEgp() * rates[currentCurrency]);
+        countEl.innerText = cart.length;
+        totalEl.innerText = `${grandTotal} ${currentCurrency}`;
+        btn.classList.remove('hidden');
+    }
+
+    async function syncAccountToKv(acc) {
+        if (!acc || !acc.userId) return;
+        const userLedger = storeDb.ledger.filter(x => x.userId === acc.userId).slice(0, 50);
+        try {
+            const res = await fetch(workerUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "sync_state",
+                    userId: acc.userId,
+                    balance: Number(acc.balance),
+                    cashback: Number(acc.cashback),
+                    ledger: userLedger
+                })
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data && data.ok && data.account) {
+                storeDb.accounts[acc.userId] = {
+                    ...storeDb.accounts[acc.userId],
+                    balance: Number(data.account.balance),
+                    cashback: Number(data.account.cashback)
+                };
+                localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(storeDb));
+            }
+        } catch (_) {}
+    }
+
+    function saveStoreDb(syncRemote = true) {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(storeDb));
+        refreshBalanceView(false);
+        if (syncRemote && storeDb.currentUserId && storeDb.accounts[storeDb.currentUserId]) {
+            syncAccountToKv(storeDb.accounts[storeDb.currentUserId]);
+        }
+    }
+
+    function stopGatewayTimers() {
+        if (gatewayPollTimer) {
+            clearInterval(gatewayPollTimer);
+            gatewayPollTimer = null;
+        }
+        if (gatewayCountdownTimer) {
+            clearInterval(gatewayCountdownTimer);
+            gatewayCountdownTimer = null;
+        }
+    }
+
+    function openBalanceScreen(screenId) {
+        if (screenId !== 'screen-gateway-pending') {
+            stopGatewayTimers();
+        }
+        document.getElementById('home-view').classList.add('hidden');
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('checkout-view').classList.add('hidden');
+        document.getElementById('balance-view').classList.remove('hidden');
+
+        balanceScreens.forEach(id => {
+            document.getElementById(id).classList.toggle('hidden', id !== screenId);
+        });
+        refreshBalanceView(false);
+    }
+
+    function switchAuthTab(mode) {
+        const isReg = mode === 'register';
+        document.getElementById('register-form').classList.toggle('hidden', !isReg);
+        document.getElementById('login-form').classList.toggle('hidden', isReg);
+        document.getElementById('tab-register').className = isReg
+            ? 'flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm gold-bg text-black'
+            : 'flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gray-900 text-gray-300 border border-gray-700';
+        document.getElementById('tab-login').className = !isReg
+            ? 'flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm gold-bg text-black'
+            : 'flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-gray-900 text-gray-300 border border-gray-700';
+    }
+
+    async function createAccountInDb() {
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+        const feedback = document.getElementById('reg-feedback');
+
+        if (!username || !password) {
+            feedback.style.color = '#f87171';
+            feedback.innerText = 'يرجى إدخال اسم المستخدم وكلمة المرور';
+            return;
+        }
+
+        const userId = 'ID-' + Math.floor(100000 + Math.random() * 900000);
+        try {
+            const res = await fetch(workerUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "register", username, password, userId, balance: 0, cashback: 0 })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 409) {
+                feedback.style.color = '#f87171';
+                feedback.innerText = 'اسم المستخدم مسجل بالفعل، سجل دخول بدلاً من ذلك';
+                return;
+            }
+            if (res.ok && data.ok && data.account) {
+                storeDb.accounts[data.account.userId] = data.account;
+                storeDb.currentUserId = data.account.userId;
+                saveStoreDb(false);
+                feedback.style.color = '#34d399';
+                feedback.innerText = `تم إنشاء الحساب • الـ ID: ${data.account.userId}`;
+                openBalanceScreen('account-wallet-box');
+                return;
+            }
+        } catch (_) {}
+
+        const existing = Object.values(storeDb.accounts).find(a => a.username.toLowerCase() === username.toLowerCase());
+        if (existing) {
+            feedback.style.color = '#f87171';
+            feedback.innerText = 'اسم المستخدم مسجل بالفعل، سجل دخول بدلاً من ذلك';
+            return;
+        }
+
+        const newAccount = { userId, username, password, balance: 0, cashback: 0 };
+        storeDb.accounts[userId] = newAccount;
+        storeDb.currentUserId = userId;
+        saveStoreDb(false);
+        feedback.style.color = '#34d399';
+        feedback.innerText = `تم إنشاء الحساب • الـ ID: ${userId}`;
+        openBalanceScreen('account-wallet-box');
+    }
+
+    async function loginAccountFromDb() {
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        const feedback = document.getElementById('login-feedback');
+
+        try {
+            const res = await fetch(workerUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "login", username, password })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok && data.account) {
+                feedback.innerText = '';
+                storeDb.accounts[data.account.userId] = data.account;
+                storeDb.currentUserId = data.account.userId;
+                if (Array.isArray(data.ledger)) {
+                    const others = storeDb.ledger.filter(x => x.userId !== data.account.userId);
+                    storeDb.ledger = [...data.ledger, ...others];
+                }
+                saveStoreDb(false);
+                openBalanceScreen('account-wallet-box');
+                return;
+            }
+            if (res.status === 404 || res.status === 401) {
+                feedback.innerText = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
+                return;
+            }
+        } catch (_) {}
+
+        const found = Object.values(storeDb.accounts).find(
+            a => a.username.toLowerCase() === username.toLowerCase() && a.password === password
+        );
+
+        if (!found) {
+            feedback.innerText = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
+            return;
+        }
+
+        feedback.innerText = '';
+        storeDb.currentUserId = found.userId;
+        saveStoreDb(false);
+        openBalanceScreen('account-wallet-box');
+    }
+
+    function logoutAccount() {
+        stopGatewayTimers();
+        storeDb.currentUserId = null;
+        saveStoreDb(false);
+        openBalanceScreen('account-auth-box');
+    }
+
+    function openBalanceSection() {
+        window.history.pushState({view: 'balance'}, '');
+        if (storeDb.currentUserId && storeDb.accounts[storeDb.currentUserId]) {
+            openBalanceScreen('account-wallet-box');
+            refreshBalanceView(true);
+        } else {
+            openBalanceScreen('account-auth-box');
+        }
+    }
+
+    function showHomeView() {
+        stopGatewayTimers();
+        document.getElementById('balance-view').classList.add('hidden');
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('checkout-view').classList.add('hidden');
+        document.getElementById('home-view').classList.remove('hidden');
+    }
+
+    function calcPaidBalance() {
+        const netVal = parseFloat(document.getElementById('net-deposit-input').value) || 0;
+        const paidVal = +(netVal * (1 + DEPOSIT_FEE_RATE)).toFixed(2);
+        lastNetDeposit = netVal;
+        lastPaidDeposit = paidVal;
+        document.getElementById('paid-deposit-output').value = netVal > 0 ? paidVal : '0';
+    }
+
+    function goToPaymentMethodsScreen() {
+        const netVal = parseFloat(document.getElementById('net-deposit-input').value) || 0;
+        if (netVal <= 0) return alert('يرجى إدخال قيمة الرصيد الصافي أولاً');
+        calcPaidBalance();
+        selectPaymentCategory('ewallet');
+        updateEwalletInstructionHint();
+        openBalanceScreen('screen-payment-methods');
+    }
+
+    function selectPaymentCategory(cat) {
+        selectedPayCategory = cat;
+        const activeCls = 'p-2.5 rounded-xl bg-yellow-600/20 border border-yellow-500 text-yellow-300 text-[11px] sm:text-xs font-bold';
+        const disabledCls = 'p-2.5 rounded-xl bg-gray-900/60 border border-gray-800 text-gray-500 text-[11px] sm:text-xs font-bold';
+
+        document.getElementById('cat-btn-ewallet').className = cat === 'ewallet' ? activeCls : disabledCls;
+        document.getElementById('cat-btn-bank').className = cat === 'bank' ? activeCls : disabledCls;
+        document.getElementById('cat-btn-crypto').className = cat === 'crypto' ? activeCls : disabledCls;
+
+        document.getElementById('ewallet-options').classList.toggle('hidden', cat !== 'ewallet');
+        document.getElementById('ewallet-checkout-form').classList.toggle('hidden', cat !== 'ewallet');
+        document.getElementById('bank-options').classList.toggle('hidden', cat !== 'bank');
+        document.getElementById('crypto-options').classList.toggle('hidden', cat !== 'crypto');
+        document.getElementById('balance-method-error').innerText = '';
+    }
+
+    function updateEwalletInstructionHint() {
+        const method = document.getElementById('ewallet-provider').value;
+        const hintEl = document.getElementById('ewallet-instruction-hint');
+        if (method === 'vf_cash') {
+            hintEl.innerText = 'اطلب الكود *9*1# على هاتفك واكتب الرقم السري لمحفظتك لتأكيد السحب خلال المهلة المحددة.';
+        } else if (method === 'or_cash') {
+            hintEl.innerText = 'افتح تطبيق Orange Cash على هاتفك ووافق على إشعار طلب الدفع المعلق خلال المهلة المحددة.';
+        } else {
+            hintEl.innerText = 'اطلب الكود *777*11# على هاتفك أو وافق من خلال تطبيق e& Money خلال المهلة المحددة.';
+        }
+    }
+
+    function formatCountdown(sec) {
+        const safeSec = Math.max(0, Number(sec) || 0);
+        const mins = String(Math.floor(safeSec / 60)).padStart(2, '0');
+        const secs = String(safeSec % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+    }
+
+    function triggerGatewayRetryScreen(reqId, messageText = 'انتهت مدة التأكيد') {
+        stopGatewayTimers();
+        const item = storeDb.ledger.find(x => x.reqId === reqId);
+        if (item && item.status === 'pending_gateway') {
+            item.status = 'expired';
+            item.replyText = messageText;
+            saveStoreDb();
+        }
+        activePendingReqId = null;
+        activeGatewayReference = null;
+        document.getElementById('gateway-retry-text').innerText = messageText;
+        openBalanceScreen('screen-gateway-retry');
+    }
+
+    function finalizeCompletedDeposit(reqId, referenceCode) {
+        stopGatewayTimers();
+        const item = storeDb.ledger.find(x => x.reqId === reqId);
+        if (!item) return;
+
+        const acc = storeDb.accounts[item.userId];
+        if (!acc) return;
+
+        if (item.status !== 'confirmed') {
+            item.status = 'confirmed';
+            item.reference = referenceCode || item.reference || '';
+            item.replyText = GATEWAY_APPROVED_KEYWORD;
+            acc.balance = +(acc.balance + Number(item.net || 0)).toFixed(2);
+            acc.cashback = +(acc.cashback + Number(item.cashback || 0)).toFixed(2);
+            saveStoreDb(true);
+        }
+
+        activePendingReqId = null;
+        activeGatewayReference = null;
+        document.getElementById('gateway-approved-title').innerText = GATEWAY_APPROVED_KEYWORD;
+        openBalanceScreen('screen-gateway-approved');
+    }
+
+    function beginGatewayCountdownAndPolling(reqId, referenceCode, instructionMessage) {
+        activePendingReqId = reqId;
+        activeGatewayReference = referenceCode;
+        remainingGatewaySeconds = GATEWAY_TIMEOUT_SECONDS;
+
+        document.getElementById('gateway-instruction-text').innerText =
+            instructionMessage || 'اطلب *9*1# خلال دقيقة واحدة لتأكيد طلب السحب';
+        document.getElementById('gateway-ref-display').innerText = `المرجع: ${referenceCode}`;
+        document.getElementById('gateway-countdown').innerText = formatCountdown(remainingGatewaySeconds);
+        document.getElementById('gateway-status-msg').innerText =
+            'جاري انتظار تأكيدك على المحفظة... سيتم التحقق تلقائياً أو عند ضغط زر التأكيد.';
+
+        openBalanceScreen('screen-gateway-pending');
+        stopGatewayTimers();
+
+        gatewayCountdownTimer = setInterval(() => {
+            remainingGatewaySeconds -= 1;
+            document.getElementById('gateway-countdown').innerText = formatCountdown(remainingGatewaySeconds);
+
+            if (remainingGatewaySeconds <= 0) {
+                triggerGatewayRetryScreen(reqId, 'انتهت مدة التأكيد');
+            }
+        }, 1000);
+
+        gatewayPollTimer = setInterval(async () => {
+            if (!activePendingReqId || !activeGatewayReference || isConfirmingGateway) return;
+            await verifyReferenceWithSha7nawy(activePendingReqId, activeGatewayReference, true);
+        }, 5000);
+    }
+
+    function extractGatewayErrorMessage(data, fallbackText) {
+        if (!data || typeof data !== 'object') return fallbackText;
+        if (data.errors && typeof data.errors === 'object') {
+            const firstErrList = Object.values(data.errors).find(v => Array.isArray(v) && v.length > 0);
+            if (firstErrList) return String(firstErrList[0]);
+        }
+        if (data.message) return String(data.message);
+        if (data.error) return String(data.error);
+        return fallbackText;
+    }
+
+    async function callSha7nawyViaWorker(step, payloadObj) {
+        const res = await fetch(workerUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                action: "sha7nawy_payment",
+                step,
+                baseUrl: SHA7NAWY_BASE_URL,
+                publicKey: SHA7NAWY_PUBLIC_KEY.trim(),
+                appName: SHA7NAWY_APP_NAME,
+                payload: payloadObj
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+    }
+
+    async function startSha7nawyPayment() {
+        const acc = storeDb.currentUserId ? storeDb.accounts[storeDb.currentUserId] : null;
+        if (!acc) return alert('يرجى تسجيل الدخول أو إنشاء حساب أولاً');
+
+        const errBox = document.getElementById('balance-method-error');
+        errBox.innerText = '';
+
+        if (selectedPayCategory !== 'ewallet') {
+            errBox.innerText = 'يرجى اختيار المحفظة الإلكترونية';
+            return;
+        }
+
+        const method = document.getElementById('ewallet-provider').value;
+        const walletNumber = document.getElementById('balance-sender-wallet').value.trim();
+
+        if (!/^(010|011|012|015)\d{8}$/.test(walletNumber)) {
+            errBox.innerText = '❌ رقم المحفظة يجب أن يكون 11 رقم مصري صحيح (010, 011, 012, 015)';
+            return;
+        }
+
+        const net = lastNetDeposit || parseFloat(document.getElementById('net-deposit-input').value) || 0;
+        const paid = lastPaidDeposit || +(net * (1 + DEPOSIT_FEE_RATE)).toFixed(2);
+        const cb = +(net * CASHBACK_RATE).toFixed(2);
+
+        if (net <= 0 || paid < MIN_GATEWAY_AMOUNT || paid > MAX_GATEWAY_AMOUNT) {
+            errBox.innerText = `❌ قيمة الدفع يجب أن تكون بين ${MIN_GATEWAY_AMOUNT} و ${MAX_GATEWAY_AMOUNT} جنيه`;
+            return;
+        }
+
+        const reqId = 'DEP-' + Date.now().toString().slice(-6);
+
+        document.getElementById('loading-text').innerText = 'جاري إنشاء طلب الدفع...';
+        document.getElementById('loading-screen').style.display = 'flex';
+
+        try {
+            const { ok, data } = await callSha7nawyViaWorker("create", {
+                order_id: reqId,
+                number: walletNumber,
+                amount: paid,
+                method: method,
+                customer_name: acc.username,
+                description: `إيداع رصيد - ${acc.userId}`,
+                metadata: {
+                    user_id: acc.userId,
+                    username: acc.username,
+                    net_balance: net,
+                    paid_balance: paid,
+                    cashback: cb
+                }
+            });
+
+            document.getElementById('loading-screen').style.display = 'none';
+
+            const referenceCode = data && data.data && data.data.reference ? String(data.data.reference) : '';
+            const isCreatedOk = ok && data && (data.success || data.code === 'SH-2000') && referenceCode;
+            if (!isCreatedOk) {
+                errBox.innerText = extractGatewayErrorMessage(
+                    data,
+                    'تعذر إنشاء طلب الدفع من البوابة، راجع البيانات وأعد المحاولة.'
+                );
+                return;
+            }
+
+            storeDb.ledger.unshift({
+                reqId,
+                reference: referenceCode,
+                userId: acc.userId,
+                source: 'balance',
+                type: 'deposit',
+                sign: '+',
+                amount: net,
+                net,
+                paid,
+                cashback: cb,
+                wallet: walletNumber,
+                method,
+                status: 'pending_gateway',
+                replyText: '',
+                time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveStoreDb();
+
+            beginGatewayCountdownAndPolling(reqId, referenceCode, data.message);
+        } catch (err) {
+            document.getElementById('loading-screen').style.display = 'none';
+            errBox.innerText = 'تعذر الاتصال ببوابة شحناوي، تحقق من الاتصال وأعد المحاولة.';
+        }
+    }
+
+    async function verifyReferenceWithSha7nawy(reqId, referenceCode, isBackgroundPoll = false) {
+        if (!referenceCode) return;
+
+        const statusEl = document.getElementById('gateway-status-msg');
+        if (!isBackgroundPoll) {
+            isConfirmingGateway = true;
+            statusEl.innerText = 'جاري التحقق من تأكيد العملية لدى البوابة...';
+        }
+
+        try {
+            const { ok, status: httpStatus, data } = await callSha7nawyViaWorker("confirm", {
+                reference: referenceCode
+            });
+
+            const code = data && data.code ? String(data.code) : '';
+            const status = data && data.data && data.data.status ? String(data.data.status) : '';
+
+            if (ok && data && (data.success || code === 'SH-2000' || code === 'SH-2003' || status === 'completed' || status === 'paid')) {
+                isConfirmingGateway = false;
+                finalizeCompletedDeposit(reqId, referenceCode);
+                return;
+            }
+
+            if (httpStatus === 410 || code === 'SH-4032' || code === 'SH-4030' || status === 'rejected' || status === 'failed') {
+                isConfirmingGateway = false;
+                triggerGatewayRetryScreen(reqId, extractGatewayErrorMessage(data, 'انتهت مدة التأكيد'));
+                return;
+            }
+
+            isConfirmingGateway = false;
+            if (!isBackgroundPoll) {
+                statusEl.innerText = extractGatewayErrorMessage(data, 'بانتظار تأكيد الدفع من المحفظة...');
+            }
+        } catch (err) {
+            isConfirmingGateway = false;
+            if (!isBackgroundPoll) {
+                statusEl.innerText = 'تعذر التحقق حالياً، أعد المحاولة.';
+            }
+        }
+    }
+
+    async function manualConfirmSha7nawyPayment() {
+        if (!activePendingReqId || !activeGatewayReference) return;
+        if (remainingGatewaySeconds <= 0) {
+            triggerGatewayRetryScreen(activePendingReqId, 'انتهت مدة التأكيد');
+            return;
+        }
+        await verifyReferenceWithSha7nawy(activePendingReqId, activeGatewayReference, false);
+    }
+
+    function cancelOrBackFromGateway() {
+        const reqId = activePendingReqId;
+        stopGatewayTimers();
+        if (reqId) {
+            const item = storeDb.ledger.find(x => x.reqId === reqId);
+            if (item && item.status === 'pending_gateway') {
+                item.status = 'cancelled';
+                item.replyText = 'تم الإلغاء';
+                saveStoreDb();
+            }
+        }
+        activePendingReqId = null;
+        activeGatewayReference = null;
+        openBalanceScreen('screen-payment-methods');
+    }
+
+    function acknowledgeGatewayApproved() {
+        const lastItem = storeDb.ledger[0];
+        refreshBalanceView(false);
+        if (lastItem && lastItem.source === 'order') {
+            showHomeView();
+        } else {
+            openBalanceScreen('account-wallet-box');
+        }
+    }
+
+    function acknowledgeGatewayRetry() {
+        const lastItem = storeDb.ledger[0];
+        refreshBalanceView(false);
+        if (lastItem && lastItem.source === 'order') {
+            showHomeView();
+        } else {
+            openBalanceScreen('screen-payment-methods');
+        }
+    }
+
+    async function refreshBalanceView(fetchRemote = false) {
+        const acc = storeDb.currentUserId ? storeDb.accounts[storeDb.currentUserId] : null;
+
+        if (fetchRemote && acc && acc.userId) {
+            try {
+                const res = await fetch(`${workerUrl}?userId=${encodeURIComponent(acc.userId)}`);
+                const data = await res.json().catch(() => null);
+                if (res.ok && data && data.ok && data.account) {
+                    storeDb.accounts[acc.userId] = {
+                        ...storeDb.accounts[acc.userId],
+                        balance: Number(data.account.balance),
+                        cashback: Number(data.account.cashback)
+                    };
+                    if (Array.isArray(data.ledger) && data.ledger.length) {
+                        const others = storeDb.ledger.filter(x => x.userId !== acc.userId);
+                        storeDb.ledger = [...data.ledger, ...others];
+                    }
+                    localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(storeDb));
+                }
+            } catch (_) {}
+        }
+
+        const currentAcc = storeDb.currentUserId ? storeDb.accounts[storeDb.currentUserId] : null;
+        document.getElementById('nav-balance-val').innerText = currentAcc ? Number(currentAcc.balance).toFixed(0) : '0';
+
+        const subtotal = getCartSubtotalEgp();
+        const fee = getOrderShippingFeeEgp(subtotal);
+        const grandTotal = getOrderGrandTotalEgp(subtotal);
+
+        const availEl = document.getElementById('checkout-available-balance');
+        const subEl = document.getElementById('checkout-subtotal-val');
+        const feeEl = document.getElementById('checkout-fee-val');
+        const totEl = document.getElementById('checkout-grand-total-val');
+
+        if (availEl) availEl.innerText = `${currentAcc ? Number(currentAcc.balance).toFixed(2) : '0.00'} EGP`;
+        if (subEl) subEl.innerText = `${subtotal.toFixed(2)} EGP`;
+        if (feeEl) feeEl.innerText = `${fee.toFixed(2)} EGP`;
+        if (totEl) totEl.innerText = `${grandTotal.toFixed(2)} EGP`;
+
+        updateFloatingCartButton();
+
+        if (!currentAcc) return;
+
+        document.getElementById('active-username').innerText = currentAcc.username;
+        document.getElementById('active-userid').innerText = currentAcc.userId;
+        document.getElementById('wallet-balance-amount').innerText = `${Number(currentAcc.balance).toFixed(2)} EGP`;
+        document.getElementById('cashback-summary-val').innerText = `${Number(currentAcc.cashback).toFixed(2)} EGP`;
+        document.getElementById('cashback-exact-val').innerText = `${Number(currentAcc.cashback).toFixed(2)} EGP`;
+
+        const items = storeDb.ledger.filter(x => x.userId === currentAcc.userId);
+        const container = document.getElementById('balance-ledger-items');
+        if (!items.length) {
+            container.innerHTML = '<p class="text-gray-500">لا توجد عمليات مسجلة بعد.</p>';
+        } else {
+            container.innerHTML = items.map(it => {
+                const statusText = it.status === 'confirmed'
+                    ? `<span class="text-emerald-400 font-bold">${it.replyText || GATEWAY_APPROVED_KEYWORD}</span>`
+                    : (it.status === 'expired' || it.status === 'cancelled' || it.status === 'rejected')
+                        ? `<span class="text-red-400 font-bold">${it.replyText || 'انتهت مدة التأكيد'}</span>`
+                        : '<span class="text-yellow-400 font-bold">بانتظار التأكيد</span>';
+                const labelType = it.type === 'deposit' ? 'إضافة رصيد' : 'شحن أوردر';
+                const amountVal = Number(it.amount ?? it.net ?? 0).toFixed(2);
+                return `<div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800 flex justify-between items-center gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-white truncate">${labelType} • ${statusText}</p>
+                        <p class="text-[11px] text-gray-500">${it.time} • ${it.reqId}</p>
+                    </div>
+                    <span class="font-bold gold-text shrink-0">${it.sign}${amountVal} EGP</span>
+                </div>`;
+            }).join('');
+        }
+    }
 
     const packages = {
         pubg: [
-            {name:'60 شدة',price:50},{name:'325 شدة',price:230},{name:'385 شدة',price:280},{name:'660 شدة',price:445},
-            {name:'720 شدة',price:495},{name:'1,320 شدة',price:890},{name:'1,800 شدة',price:1085},
-            {name:'2,460 شدة',price:1525},{name:'3,850 شدة',price:2130},{name:'8,100 شدة',price:4150},{name:'16,200 شدة',price:8300}
+            {name:'60 UC',price:50},{name:'325 UC',price:230},{name:'385 UC',price:280},{name:'660 UC',price:445},
+            {name:'720 UC',price:495},{name:'1,320 UC',price:890},{name:'1,800 UC',price:1085},
+            {name:'2,460 UC',price:1525},{name:'3,850 UC',price:2130},{name:'8,100 UC',price:4150},{name:'16,200 UC',price:8300}
         ],
         yalla: {
             gems: [
-                {name:'💎830',price:120},{name:'💎2,320',price:260},{name:'💎3,150',price:380},{name:'💎5,150',price:480},
-                {name:'💎7,470',price:740},{name:'💎10,300',price:960},{name:'💎13,580',price:1200},
-                {name:'💎16,730',price:1580},{name:'💎18,730',price:1680},{name:'💎27,640',price:2400},
-                {name:'💎32,790',price:2880},{name:'💎41,260',price:3600},{name:'💎55,800',price:4750},
-                {name:'💎121,000',price:10500},{name:'💎167,400',price:14250}
+                {name:'💎830',price:110},{name:'💎2320',price:240},{name:'💎3150',price:350},{name:'💎5150',price:460},
+                {name:'💎7470',price:700},{name:'💎10300',price:920},{name:'💎13580',price:1150},{name:'💎15900',price:1390},
+                {name:'💎18730',price:1610},{name:'💎21050',price:1850},{name:'💎27640',price:2300},{name:'💎32790',price:2760},
+                {name:'💎41220',price:3450},{name:'💎55800',price:4600},{name:'💎83440',price:6900},{name:'💎111600',price:9200},
+                {name:'💎167400',price:13800}
             ],
             gold: [
-                {name:'68 ألف🪙',price:130},{name:'223 ألف🪙',price:265},{name:'1.460 مليون🪙',price:500},
-                {name:'3.666 مليون🪙',price:1250},{name:'9.973 مليون🪙',price:2500},{name:'25 مليون🪙',price:4900}
+                {name:'68.500🪙',price:115},{name:'223.700🪙',price:250},{name:'1.463🪙',price:460},
+                {name:'3.666🪙',price:1160},{name:'9.973🪙',price:2300},{name:'25.236🪙',price:4600}
             ],
-            vip_knight: [{name:'اشتراك الفارس (VIP Knight)', price: 570}],
-            vip_general: [{name:'اشتراك اللواء (VIP General)', price: 1760}]
+            vip: [
+                {name:'VIP Knight (فارس)',price:560},
+                {name:'VIP General (لواء)',price:1700}
+            ]
         }
     };
 
-    const users = ["أحمد محمود", "مصطفى كامل", "سارة علي", "إسلام الجارحي", "محمد الشناوي", "خالد يوسف", "زياد حاتم", "هشام محمد", "نادر المصري", "يحيى زكريا", "ياسين عبده", "هشام فوزي", "عمر خالد", "عبدالرحمن السيد", "مينا عطية", "كريم جمال", "سامح صبري", "وائل جلال", "أميرة حسن", "فاطمة الزهراء"];
-    const reviewTexts = ["أسرع شحن في مصر والله", "ثقة جداً والشدات وصلت في دقايق", "أرخص سعر جوهر لودو لقيته", "الخدمة ممتازة والتعامل محترم", "كنت خايف في الأول بس طلعوا رجالة", "دايماً بشحن من هنا والأسعار توب"];
-
-    function initReviews() {
-        const slider = document.getElementById('review-slider'); slider.innerHTML = '';
-        for(let i=0; i<40; i++) {
-            const name = users[Math.floor(Math.random()*users.length)];
-            slider.innerHTML += `<div class="min-w-[280px] glass-card p-5 rounded-2xl"><div class='text-yellow-500 mb-3 text-sm'>★★★★★</div><p class='text-sm mb-4'>${reviewTexts[Math.floor(Math.random()*reviewTexts.length)]}</p><p class='text-xs font-bold gold-text'>${name}</p></div>`;
-        }
+    async function verifyPlayerId() {
+        const idInput = document.getElementById('player-id');
+        const nameDisplay = document.getElementById('player-name-display');
+        const id = idInput.value.trim();
+        if (id.length >= 5 && activeGame === 'yalla') {
+            nameDisplay.innerText = "🔍 جاري جلب الاسم...";
+            nameDisplay.style.color = "#d4af37";
+            try {
+                const response = await fetch(`${workerUrl}?id=${encodeURIComponent(id)}`);
+                const data = await response.json();
+                if (data.success && data.name !== "المعرف غير موجود") {
+                    nameDisplay.innerText = "✔ العضو: " + data.name;
+                    nameDisplay.style.color = "#2ecc71";
+                    lastFetchedName = data.name;
+                } else {
+                    nameDisplay.innerText = "❌ الآيدي غير صحيح";
+                    nameDisplay.style.color = "#e74c3c";
+                    lastFetchedName = "غير معروف";
+                }
+            } catch (e) { nameDisplay.innerText = ""; }
+        } else { nameDisplay.innerText = ""; lastFetchedName = ""; }
     }
 
     function handleBackNavigation() {
         window.history.pushState({view: 'home'}, '');
-        window.onpopstate = function(event) { goHome(); };
+        window.onpopstate = function() {
+            if (!document.getElementById('checkout-view').classList.contains('hidden')) {
+                document.getElementById('checkout-view').classList.add('hidden');
+                document.getElementById('game-view').classList.remove('hidden');
+            } else if (!document.getElementById('balance-view').classList.contains('hidden')) {
+                showHomeView();
+            } else if (!document.getElementById('game-view').classList.contains('hidden')) {
+                goBack();
+            } else if (document.getElementById('cart-sidebar').classList.contains('active')) {
+                toggleCart(false);
+            }
+        };
     }
 
-    function showToast() {
-        const toast = document.getElementById('toast');
-        const name = users[Math.floor(Math.random()*users.length)];
-        const all = [...packages.pubg, ...packages.yalla.gems, ...packages.yalla.gold];
-        const pkg = all[Math.floor(Math.random()*all.length)].name;
-        toast.innerHTML = `✅ <span class="gold-text">${name}</span> شحن <span class="gold-text">${pkg}</span> بنجاح!`;
-        toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 4000);
+    function updateCurrency() {
+        currentCurrency = document.getElementById('currency').value;
+        if (activeGame) filterYalla(activeGame === 'yalla' ? 'gems' : '');
+        renderCart();
+        refreshBalanceView(false);
     }
 
-    function updateCurrency() { currentCurrency = document.getElementById('currency').value; if(activeGame) renderPackages(); renderCart(); }
-    
-    function showYallaCategories() {
-        document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
-        document.getElementById('yalla-categories-view').classList.remove('hidden');
+    function showGame(game) {
+        activeGame = game;
+        document.getElementById('home-view').classList.add('hidden');
+        document.getElementById('balance-view').classList.add('hidden');
+        document.getElementById('game-view').classList.remove('hidden');
+        document.getElementById('yalla-tabs').classList.toggle('hidden', game !== 'yalla');
+        filterYalla(game === 'yalla' ? 'gems' : '');
+        window.history.pushState({view: 'game'}, '');
+        document.getElementById('player-id').value = "";
+        document.getElementById('player-name-display').innerText = "";
     }
 
-    function showVipSubCategories() {
-        document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
-        document.getElementById('vip-sub-view').classList.remove('hidden');
-    }
-
-    function showGame(game, type = '') { 
-        activeGame = game; activeYallaTab = type;
-        document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
-        document.getElementById('game-view').classList.remove('hidden'); 
-        renderPackages();
-    }
-
-    function renderPackages() {
+    function filterYalla(type) {
         const grid = document.getElementById('packages-grid'); grid.innerHTML = '';
-        const items = activeGame === 'pubg' ? packages.pubg : packages.yalla[activeYallaTab];
+        const items = activeGame === 'pubg' ? packages.pubg : packages.yalla[type];
         items.forEach(pkg => {
             const p = Math.round(pkg.price * rates[currentCurrency]);
-            grid.innerHTML += `<div class="glass-card p-5 rounded-2xl text-center"><p class="font-bold mb-3 text-sm">${pkg.name}</p><p class="gold-text font-bold mb-4">${p} ${currentCurrency}</p><button onclick="addToCart('${pkg.name}', ${pkg.price})" class="w-full bg-white text-black text-[11px] py-2 rounded-lg font-extrabold uppercase hover:bg-yellow-500 transition-colors">+ إضافة للسلة</button></div>`;
+            grid.innerHTML += `<div class="glass-card p-4 sm:p-5 rounded-2xl text-center"><p class="font-bold mb-3 text-xs sm:text-sm">${pkg.name}</p><p class="gold-text font-bold mb-4 text-sm">${p} ${currentCurrency}</p><button onclick="addToCart('${pkg.name}', ${pkg.price})" class="w-full bg-white text-black text-[10px] py-2 rounded-lg font-extrabold uppercase">+ أضف للسلة</button></div>`;
         });
+        document.getElementById('yalla-vip-table').classList.toggle('hidden', type !== 'gold');
     }
 
-    function contactManual(type) {
-        let msg = "";
-        if(type === 'royal') msg = "السلام عليكم، عايز استفسر عن شحن نقاط رويال في يلا لودو.";
-        else if(type === 'no-points') msg = "السلام عليكم، بخصوص عرض جواهر بدون نقاط المتاح في يلا لودو.";
-        else if(type === 'table') msg = "السلام عليكم، محتاج تفاصيل بخصوص عرض طاولة VIP في يلا لودو.";
-        window.location.href = `https://wa.me/201115616787?text=${encodeURIComponent(msg)}`;
+    function addToCart(name, price) {
+        const id = document.getElementById('player-id').value.trim();
+        if(!id) return alert('يرجى إدخال ID اللاعب أولاً');
+        cart.push({ game: activeGame, name, price, id, playerName: lastFetchedName || "غير محدد" });
+        updateCartCount();
+        renderCart();
+        updateFloatingCartButton();
+        refreshBalanceView(false);
     }
 
-    function addToCart(name, price) { const id = document.getElementById('player-id').value; if(!id) return alert('يرجى إدخال الآيدي أولاً'); cart.push({ game: activeGame, name, price, id }); updateCartCount(); renderCart(); toggleCart(true); }
-    
     function renderCart() {
-        const container = document.getElementById('cart-items'); container.innerHTML = ''; let subtotal = 0;
-        cart.forEach((item, index) => { const p = Math.round(item.price * rates[currentCurrency]); subtotal += item.price; container.innerHTML += `<div class="bg-black/50 p-4 rounded-xl border border-gray-800 relative"><i class="fas fa-trash-can absolute left-4 top-1/2 -translate-y-1/2 text-red-600 cursor-pointer" onclick="removeItem(${index})"></i><p class="text-sm font-bold">${item.name}</p><p class="text-[10px] text-gray-500">ID: ${item.id}</p><p class="gold-text text-sm font-bold mt-1">${p} ${currentCurrency}</p></div>`; });
+        const container = document.getElementById('cart-items'); container.innerHTML = '';
+        const subtotal = getCartSubtotalEgp();
+        const shippingFee = getOrderShippingFeeEgp(subtotal);
+        const grandTotal = getOrderGrandTotalEgp(subtotal);
+
+        cart.forEach((item, index) => {
+            const p = Math.round(item.price * rates[currentCurrency]);
+            container.innerHTML += `<div class="bg-black/50 p-4 rounded-xl border border-gray-800 relative"><i class="fas fa-trash-can absolute left-4 top-1/2 -translate-y-1/2 text-red-600 cursor-pointer" onclick="removeItem(${index})"></i><p class="text-sm font-bold">${item.name}</p><p class="text-[10px] text-gray-500">ID: ${item.id} (${item.playerName})</p><p class="gold-text text-sm font-bold mt-1">${p} ${currentCurrency}</p></div>`;
+        });
         document.getElementById('subtotal').innerText = `${Math.round(subtotal * rates[currentCurrency])} ${currentCurrency}`;
-        document.getElementById('total-price').innerText = `${Math.round((subtotal + 10) * rates[currentCurrency])} ${currentCurrency}`;
+        document.getElementById('shipping-fee-display').innerText = `${Math.round(shippingFee * rates[currentCurrency])} ${currentCurrency}`;
+        document.getElementById('total-price').innerText = `${Math.round(grandTotal * rates[currentCurrency])} ${currentCurrency}`;
+        updateFloatingCartButton();
     }
 
     function processPayment() {
-        const wallet = document.getElementById('sender-wallet').value; const file = document.getElementById('receipt-upload').files[0];
-        if(wallet.length !== 11) return alert('❌ رقم المحفظة يجب أن يكون 11 رقم بالضبط!'); if(!file) return alert('يرجى رفع صورة الوصل');
-        document.getElementById('loading-screen').style.display = 'flex'; let prog = 0;
-        const interval = setInterval(() => {
-            prog += 2; document.getElementById('progress-bar').style.width = prog + '%';
-            if(prog >= 100) { clearInterval(interval); Tesseract.recognize(file, 'eng+ara').then(({ data: { text } }) => { 
-                if(text.includes('01007885684')) { sendToBot(wallet); } 
-                else { document.getElementById('loading-screen').style.display = 'none'; alert('❌ فشل التحقق: البيانات غير مطابقة للمحافظ الخاصة بنا.'); } 
-            }); }
-        }, 80);
+        const warnBox = document.getElementById('checkout-balance-warning');
+        warnBox.innerText = '';
+
+        if (!cart.length) {
+            warnBox.innerText = 'السلة فارغة';
+            return;
+        }
+
+        const acc = storeDb.currentUserId ? storeDb.accounts[storeDb.currentUserId] : null;
+        if (!acc) {
+            openBalanceSection();
+            return;
+        }
+
+        const subtotal = getCartSubtotalEgp();
+        const shippingFee = getOrderShippingFeeEgp(subtotal);
+        const grandTotal = getOrderGrandTotalEgp(subtotal);
+
+        if (Number(acc.balance) < grandTotal) {
+            warnBox.innerText = 'يرجى إضافة رصيد';
+            return;
+        }
+
+        const orderItemsSnapshot = [...cart];
+        const reqId = 'ORD-' + Date.now().toString().slice(-6);
+
+        acc.balance = +(acc.balance - grandTotal).toFixed(2);
+        storeDb.ledger.unshift({
+            reqId,
+            userId: acc.userId,
+            source: 'order',
+            type: 'order',
+            sign: '-',
+            amount: grandTotal,
+            subtotal,
+            shippingFee,
+            items: orderItemsSnapshot,
+            status: 'confirmed',
+            replyText: GATEWAY_APPROVED_KEYWORD,
+            time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        cart = [];
+        updateCartCount();
+        renderCart();
+        saveStoreDb(true);
+        document.getElementById('gateway-approved-title').innerText = GATEWAY_APPROVED_KEYWORD;
+        openBalanceScreen('screen-gateway-approved');
     }
 
-    async function sendToBot(wallet) {
-        const TELEGRAM_TOKEN = "8485213814:AAEd6S3duIJH7BzAbBdp2ftluv9vkuzdPNc";
-        const CHAT_ID = "6315356122"; 
-        const file = document.getElementById('receipt-upload').files[0];
-        let msg = `🔔 *طلب شحن جديد - Sh7na Max*\n\n`;
-        cart.forEach(i => msg += `🎮 اللعبة: ${i.game}\n📦 الباقة: ${i.name}\n🆔 ID: ${i.id}\n------------------\n`);
-        const total = cart.reduce((sum, i) => sum + i.price, 0) + 10;
-        msg += `💰 الإجمالي: ${total} EGP\n📱 محفظة العميل: ${wallet}\n🛡️ الحالة: تم التحقق بنجاح ✅`;
-        
-        try {
-            await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' }) });
-            const formData = new FormData(); formData.append('chat_id', CHAT_ID); formData.append('photo', file);
-            await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendPhoto`, { method: 'POST', body: formData });
-        } catch (e) { console.error("Error sending to bot:", e); }
-        
-        window.location.href = `https://t.me/sh7namax`;
+    function toggleCart(s) { document.getElementById('cart-sidebar').classList.toggle('active', s); if(s) window.history.pushState({view: 'cart'}, ''); }
+    function updateCartCount() { document.getElementById('cart-count').innerText = cart.length; updateFloatingCartButton(); }
+    function goBack() { document.getElementById('game-view').classList.add('hidden'); document.getElementById('home-view').classList.remove('hidden'); }
+    function goToCheckout() {
+        if(cart.length===0) return alert('السلة فارغة!');
+        toggleCart(false);
+        document.getElementById('checkout-balance-warning').innerText = '';
+        refreshBalanceView(false);
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('home-view').classList.add('hidden');
+        document.getElementById('balance-view').classList.add('hidden');
+        document.getElementById('checkout-view').classList.remove('hidden');
+        window.history.pushState({view: 'checkout'}, '');
     }
+    function removeItem(i) { cart.splice(i, 1); renderCart(); updateCartCount(); refreshBalanceView(false); }
 
-    function toggleCart(s) { document.getElementById('cart-sidebar').classList.toggle('active', s); }
-    function updateCartCount() { document.getElementById('cart-count').innerText = cart.length; }
-    function goHome() { document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden')); document.getElementById('home-view').classList.remove('hidden'); }
-    function backFromGame() { if (activeYallaTab && activeYallaTab.startsWith('vip_')) showVipSubCategories(); else if (activeGame === 'yalla') showYallaCategories(); else goHome(); }
-    function goToCheckout() { if(cart.length===0) return alert('السلة فارغة!'); document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden')); document.getElementById('checkout-view').classList.remove('hidden'); }
-    function removeItem(i) { cart.splice(i, 1); renderCart(); updateCartCount(); }
-    window.onload = function() { initReviews(); handleBackNavigation(); setInterval(showToast, 6000); };
+    window.onload = function() { handleBackNavigation(); refreshBalanceView(true); };
 </script>
 </body>
 </html>
